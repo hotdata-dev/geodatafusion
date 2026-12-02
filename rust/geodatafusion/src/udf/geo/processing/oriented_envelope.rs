@@ -13,12 +13,14 @@ use geoarrow_schema::{CoordType, Dimension, Metadata, PolygonType};
 use crate::data_types::any_single_geometry_type_input;
 use crate::error::GeoDataFusionResult;
 
-#[derive(Debug, Eq, PartialEq, Hash)]
+/// `ST_OrientedEnvelope` scalar UDF implementation: computes the minimum-area rotated rectangle enclosing a geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct OrientedEnvelope {
     coord_type: CoordType,
 }
 
 impl OrientedEnvelope {
+    /// Creates a new `ST_OrientedEnvelope` UDF instance with the specified output [`CoordType`].
     pub fn new(coord_type: CoordType) -> Self {
         Self { coord_type }
     }
@@ -50,6 +52,9 @@ impl ScalarUDFImpl for OrientedEnvelope {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(convex_hull_impl(args, self.coord_type)?)
     }
 

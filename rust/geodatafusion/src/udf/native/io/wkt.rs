@@ -8,26 +8,39 @@ use datafusion::logical_expr::{
     Volatility,
 };
 use geoarrow_array::GeoArrowArray;
-use geoarrow_array::array::{LargeWktArray, WktArray, WktViewArray, from_arrow_array};
-use geoarrow_array::cast::{from_wkt, to_wkt};
+use geoarrow_array::array::{
+    GenericWktArrayType, LargeWktArray, WktArray, WktViewArray, from_arrow_array,
+};
+use geoarrow_array::cast::from_wkt;
+use geoarrow_schema::error::{GeoArrowError, GeoArrowResult};
 use geoarrow_schema::{CoordType, GeoArrowType, GeometryType, Metadata, WktType};
 
 use crate::data_types::any_single_geometry_type_input;
 use crate::error::GeoDataFusionResult;
+use crate::udf::native::io::geometry::{
+    GeometryArrayBuilder, GeometryCollectionArrayBuilder, array_to_wkt,
+};
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct AsText;
+/// `ST_AsText` scalar UDF implementation: converts a geometry into OGC Well-Known Text (WKT).
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct AsText {
+    _private: (),
+}
 
 impl AsText {
+    /// Creates a new `ST_AsText` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> GeoDataFusionResult<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         let array = &ColumnarValue::values_to_arrays(&args.args)?[0];
         let field = &args.arg_fields[0];
         let geo_array = from_arrow_array(&array, field.as_ref())?;
-        let wkt_arr = to_wkt::<i32>(geo_array.as_ref())?;
+        let wkt_arr = array_to_wkt(geo_array.as_ref(), field.as_ref())?;
         Ok(ColumnarValue::Array(wkt_arr.into_array_ref()))
     }
 }
@@ -67,6 +80,9 @@ impl ScalarUDFImpl for AsText {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(self.invoke_with_args(args)?)
     }
 
@@ -83,7 +99,8 @@ impl ScalarUDFImpl for AsText {
     }
 }
 
-#[derive(Debug, Eq, PartialEq, Hash)]
+/// `ST_GeomFromText` (`ST_GeometryFromText`, `ST_WKTToSQL`) scalar UDF implementation: parses an OGC Well-Known Text (WKT) string into a geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct GeomFromText {
     signature: Signature,
     coord_type: CoordType,
@@ -91,6 +108,7 @@ pub struct GeomFromText {
 }
 
 impl GeomFromText {
+    /// Creates a new `ST_GeomFromText` UDF instance with the specified output [`CoordType`].
     pub fn new(coord_type: CoordType) -> Self {
         Self {
             signature: Signature::uniform(
@@ -104,19 +122,22 @@ impl GeomFromText {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> GeoDataFusionResult<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         let array = &ColumnarValue::values_to_arrays(&args.args)?[0];
         let field = &args.arg_fields[0];
         let to_type = GeoArrowType::from_arrow_field(args.return_field.as_ref())?;
         let geom_arr = match field.data_type() {
-            DataType::Utf8 => from_wkt(
+            DataType::Utf8 => from_wkt_preserving_collections(
                 &WktArray::try_from((array.as_ref(), field.as_ref()))?,
                 to_type,
             ),
-            DataType::LargeUtf8 => from_wkt(
+            DataType::LargeUtf8 => from_wkt_preserving_collections(
                 &LargeWktArray::try_from((array.as_ref(), field.as_ref()))?,
                 to_type,
             ),
-            DataType::Utf8View => from_wkt(
+            DataType::Utf8View => from_wkt_preserving_collections(
                 &WktViewArray::try_from((array.as_ref(), field.as_ref()))?,
                 to_type,
             ),
@@ -124,6 +145,42 @@ impl GeomFromText {
         }?;
 
         Ok(ColumnarValue::Array(geom_arr.to_array_ref()))
+    }
+}
+
+fn from_wkt_preserving_collections(
+    array: &impl GenericWktArrayType,
+    to_type: GeoArrowType,
+) -> GeoArrowResult<Arc<dyn GeoArrowArray>> {
+    match to_type {
+        GeoArrowType::Geometry(typ) => {
+            let mut builder = GeometryArrayBuilder::new(typ);
+            for geometry in array.iter() {
+                let geometry = geometry.transpose()?;
+                builder.push_geometry(geometry.as_ref())?;
+            }
+            Ok(Arc::new(builder.finish()))
+        }
+        GeoArrowType::GeometryCollection(typ) => {
+            let mut builder = GeometryCollectionArrayBuilder::new(typ);
+            for geometry in array.iter() {
+                if let Some(geometry) = geometry.transpose()? {
+                    let geo_traits::GeometryType::GeometryCollection(gc) =
+                        geo_traits::GeometryTrait::as_type(&geometry)
+                    else {
+                        return Err(GeoArrowError::IncorrectGeometryType(
+                            "Expected GeometryCollection".to_string(),
+                        ));
+                    };
+                    builder.push_geometry_collection(Some(gc))?;
+                } else {
+                    builder
+                        .push_geometry_collection(None::<&wkt::types::GeometryCollection<f64>>)?;
+                }
+            }
+            Ok(Arc::new(builder.finish()))
+        }
+        _ => from_wkt(array, to_type),
     }
 }
 
@@ -162,6 +219,9 @@ impl ScalarUDFImpl for GeomFromText {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(self.invoke_with_args(args)?)
     }
 
@@ -172,7 +232,7 @@ impl ScalarUDFImpl for GeomFromText {
                 "Constructs a geometry object from the OGC Well-Known text representation.",
                 "ST_GeomFromText(text)",
             )
-            .with_argument("g1", "geometry")
+            .with_argument("text", "WKT text")
             .build()
         }))
     }

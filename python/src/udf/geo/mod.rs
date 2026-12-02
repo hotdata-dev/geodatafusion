@@ -10,11 +10,15 @@ pub(crate) fn geo(m: &Bound<PyModule>) -> PyResult<()> {
     // measurement
     m.add_class::<measurement::PyArea>()?;
     m.add_class::<measurement::PyDistance>()?;
+    m.add_class::<measurement::PyDWithin>()?;
     m.add_class::<measurement::PyLength>()?;
+    m.add_class::<measurement::PyPerimeter>()?;
 
     // processing
     m.add_class::<processing::PyCentroid>()?;
+    m.add_class::<processing::PyConcaveHull>()?;
     m.add_class::<processing::PyConvexHull>()?;
+    m.add_class::<processing::PyLineMerge>()?;
     m.add_class::<processing::PyOrientedEnvelope>()?;
     m.add_class::<processing::PyPointOnSurface>()?;
     m.add_class::<processing::PySimplify>()?;
