@@ -11,7 +11,7 @@ pip install geodatafusion
 
 ## Usage
 
-To use, register the User-Defined Functions (UDFs) provided by `geodatafusion` on your `SessionContext`. The easiest way to do this is via `geodatafusion.register_all`. The [top-level Rust README](https://github.com/datafusion-contrib/geodatafusion) contains a tracker of the UDFs currently implemented.
+Register the spatial User-Defined Functions (UDFs) and Aggregate Functions (UDAFs) provided by `geodatafusion` on your `datafusion.SessionContext`. See the [top-level README](https://github.com/datafusion-contrib/geodatafusion#supported-functions) for the full list of supported SQL functions.
 
 ```py
 from datafusion import SessionContext
@@ -20,6 +20,29 @@ from geodatafusion import register_all
 ctx = SessionContext()
 register_all(ctx)
 ```
+
+`register_all` registers the scalar and aggregate functions included in the
+compiled Rust crate. The Python package does not export window or table functions.
+
+### Category-Specific Registration & Coordinate Layout
+
+All `register_all*` helpers accept an optional `coord_type="interleaved"` or
+`coord_type="separated"` keyword. Omitting it keeps the default separated layout.
+The layout configures geometry-producing UDFs in the selected group; outputs with
+a fixed representation, such as bounding boxes, retain that representation.
+
+```py
+from datafusion import SessionContext, udf
+from geodatafusion import native, register_all_native
+
+ctx = SessionContext()
+register_all_native(ctx, coord_type="interleaved")
+
+# Individual wrappers can still override a registered UDF.
+ctx.register_udf(udf(native.Point(coord_type="separated")))
+```
+
+### Running Spatial SQL Queries
 
 Then you can use the UDFs in SQL queries:
 
@@ -43,6 +66,7 @@ prints:
 
 | Python Release | DataFusion Version |
 |----------------|-------------------|
+| v0.4.0         | 55.x              |
 | v0.3.1         | 53.x              | 
 | v0.3.0         | 53.x               |
 | v0.2.0         | 52.x              |

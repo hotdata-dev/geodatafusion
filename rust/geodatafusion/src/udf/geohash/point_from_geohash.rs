@@ -16,13 +16,15 @@ use geoarrow_schema::{CoordType, Dimension, Metadata, PointType};
 
 use crate::error::GeoDataFusionResult;
 
-#[derive(Debug, Eq, PartialEq, Hash)]
+/// `ST_PointFromGeoHash` scalar UDF implementation: decodes a GeoHash string into its center `Point` geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct PointFromGeoHash {
     signature: Signature,
     coord_type: CoordType,
 }
 
 impl PointFromGeoHash {
+    /// Creates a new `ST_PointFromGeoHash` UDF instance with the specified output [`CoordType`].
     pub fn new(coord_type: CoordType) -> Self {
         Self {
             signature: Signature::uniform(

@@ -11,12 +11,16 @@ use geoarrow_array::array::from_arrow_array;
 use crate::data_types::any_single_geometry_type_input;
 use crate::error::GeoDataFusionResult;
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct IsValidReason;
+/// `ST_IsValidReason` scalar UDF implementation: returns `'Valid Geometry'` or a text description of why a geometry is invalid.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct IsValidReason {
+    _private: (),
+}
 
 impl IsValidReason {
+    /// Creates a new `ST_IsValidReason` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -42,6 +46,9 @@ impl ScalarUDFImpl for IsValidReason {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(is_valid_impl(args)?)
     }
 

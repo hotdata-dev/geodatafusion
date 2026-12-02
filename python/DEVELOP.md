@@ -24,14 +24,14 @@ python/
 ├── pyproject.toml          # Python package configuration
 ├── src/                    # Rust source (PyO3 bindings)
 │   ├── lib.rs             # Main module entry point
+│   ├── registration.rs    # FFI UDF registration exports
 │   ├── udf/               # UDF registration modules
 │   └── utils.rs           # Helper utilities
 ├── python/                 # Pure Python source
 │   └── geodatafusion/
 │       └── __init__.py    # Python API
-├── tests/                  # Python tests
-│   └── udf/               # UDF tests
-└── examples/               # Example scripts
+└── tests/                  # Python tests
+    └── udf/               # UDF tests
 ```
 
 ## Getting Started
@@ -122,9 +122,16 @@ pub(crate) fn geo(m: &Bound<PyModule>) -> PyResult<()> {
 
 ### 3. Update Python API
 
-The Python API is in `python/geodatafusion/__init__.py`. Update `register_all()` or add specific registration functions if needed.
+`register_all()` exports the scalar and aggregate UDFs from the Rust
+`geodatafusion::register()` registry through DataFusion FFI capsules. Category
+registration functions use the corresponding Rust module registrars. Adding a
+UDF to an existing Rust module therefore makes it available to Python without
+maintaining another name list.
 
-This ensures that the UDF is easily injected onto a DataFusion `SessionContext`.
+Add or update a Python wrapper class only when users need to construct the UDF
+with non-default options, such as `coord_type`. When adding or updating a
+wrapper class in `src/udf/`, also update the corresponding `.pyi` type stub
+under `python/geodatafusion/`.
 
 ### 4. Add Tests
 

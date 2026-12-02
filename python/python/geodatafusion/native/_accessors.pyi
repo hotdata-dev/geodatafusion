@@ -1,16 +1,98 @@
+from typing import Literal
+
+__all__ = [
+    "CoordDim",
+    "Dimension",
+    "Dump",
+    "EndPoint",
+    "Envelope",
+    "ExteriorRing",
+    "HasM",
+    "HasZ",
+    "InteriorRingN",
+    "IsClosed",
+    "IsCollection",
+    "IsEmpty",
+    "NPoints",
+    "NRings",
+    "NumGeometries",
+    "NumInteriorRings",
+    "PointN",
+    "StartPoint",
+    "X",
+    "Y",
+    "Z",
+    "M",
+    "GeometryType",
+    "STGeometryType",
+    "ZmFlag",
+]
+
 class CoordDim:
     def __init__(self) -> None: ...
     def __datafusion_scalar_udf__(self) -> object: ...
 
-class EndPoint:
+class Dimension:
     def __init__(self) -> None: ...
+    def __datafusion_scalar_udf__(self) -> object: ...
+
+class Dump:
+    def __init__(
+        self,
+        *,
+        coord_type: Literal["interleaved", "separated"] | None = None,
+    ) -> None: ...
+    def __datafusion_scalar_udf__(self) -> object: ...
+
+class EndPoint:
+    def __init__(
+        self,
+        *,
+        coord_type: Literal["interleaved", "separated"] | None = None,
+    ) -> None: ...
+    def __datafusion_scalar_udf__(self) -> object: ...
+
+class Envelope:
+    def __init__(
+        self,
+        *,
+        coord_type: Literal["interleaved", "separated"] | None = None,
+    ) -> None: ...
+    def __datafusion_scalar_udf__(self) -> object: ...
+
+class ExteriorRing:
+    def __init__(
+        self,
+        *,
+        coord_type: Literal["interleaved", "separated"] | None = None,
+    ) -> None: ...
+    def __datafusion_scalar_udf__(self) -> object: ...
+
+class HasM:
+    def __init__(self) -> None: ...
+    def __datafusion_scalar_udf__(self) -> object: ...
+
+class HasZ:
+    def __init__(self) -> None: ...
+    def __datafusion_scalar_udf__(self) -> object: ...
+
+class InteriorRingN:
+    def __init__(
+        self,
+        *,
+        coord_type: Literal["interleaved", "separated"] | None = None,
+    ) -> None: ...
     def __datafusion_scalar_udf__(self) -> object: ...
 
 class IsClosed:
     def __init__(self) -> None: ...
     def __datafusion_scalar_udf__(self) -> object: ...
 
-class NDims:
+class IsCollection:
+    def __init__(self) -> None: ...
+    def __datafusion_scalar_udf__(self) -> object: ...
+
+class IsEmpty:
     def __init__(self) -> None: ...
     def __datafusion_scalar_udf__(self) -> object: ...
 
@@ -18,12 +100,32 @@ class NPoints:
     def __init__(self) -> None: ...
     def __datafusion_scalar_udf__(self) -> object: ...
 
+class NRings:
+    def __init__(self) -> None: ...
+    def __datafusion_scalar_udf__(self) -> object: ...
+
+class NumGeometries:
+    def __init__(self) -> None: ...
+    def __datafusion_scalar_udf__(self) -> object: ...
+
 class NumInteriorRings:
     def __init__(self) -> None: ...
     def __datafusion_scalar_udf__(self) -> object: ...
 
+class PointN:
+    def __init__(
+        self,
+        *,
+        coord_type: Literal["interleaved", "separated"] | None = None,
+    ) -> None: ...
+    def __datafusion_scalar_udf__(self) -> object: ...
+
 class StartPoint:
-    def __init__(self) -> None: ...
+    def __init__(
+        self,
+        *,
+        coord_type: Literal["interleaved", "separated"] | None = None,
+    ) -> None: ...
     def __datafusion_scalar_udf__(self) -> object: ...
 
 class X:
@@ -47,5 +149,9 @@ class GeometryType:
     def __datafusion_scalar_udf__(self) -> object: ...
 
 class STGeometryType:
+    def __init__(self) -> None: ...
+    def __datafusion_scalar_udf__(self) -> object: ...
+
+class ZmFlag:
     def __init__(self) -> None: ...
     def __datafusion_scalar_udf__(self) -> object: ...

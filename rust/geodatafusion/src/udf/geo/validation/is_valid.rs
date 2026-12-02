@@ -11,12 +11,16 @@ use geoarrow_array::array::from_arrow_array;
 use crate::data_types::any_single_geometry_type_input;
 use crate::error::GeoDataFusionResult;
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct IsValid;
+/// `ST_IsValid` scalar UDF implementation: tests whether a geometry is well-formed and valid in 2D.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct IsValid {
+    _private: (),
+}
 
 impl IsValid {
+    /// Creates a new `ST_IsValid` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -42,6 +46,9 @@ impl ScalarUDFImpl for IsValid {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(is_valid_impl(args)?)
     }
 
