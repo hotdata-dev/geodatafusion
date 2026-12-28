@@ -16,12 +16,16 @@ use geoarrow_schema::error::GeoArrowResult;
 use crate::data_types::any_single_geometry_type_input;
 use crate::error::GeoDataFusionResult;
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct NPoints;
+/// `ST_NPoints` (`ST_NumPoints`) scalar UDF implementation: returns the number of points (vertices) in a geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct NPoints {
+    _private: (),
+}
 
 impl NPoints {
+    /// Creates a new `ST_NPoints` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -52,6 +56,9 @@ impl ScalarUDFImpl for NPoints {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(coord_dim_impl(args)?)
     }
 
