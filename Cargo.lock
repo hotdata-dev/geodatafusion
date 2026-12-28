@@ -2101,7 +2101,7 @@ dependencies = [
  "tokio",
  "tokio-postgres",
  "wkb",
- "wkt 0.14.0",
+ "wkt 0.15.0",
 ]
 
 [[package]]
@@ -2125,7 +2125,7 @@ dependencies = [
  "object_store",
  "tempfile",
  "tokio",
- "wkt 0.14.0",
+ "wkt 0.15.0",
 ]
 
 [[package]]
@@ -2147,7 +2147,7 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tokio",
- "wkt 0.14.0",
+ "wkt 0.15.0",
 ]
 
 [[package]]
@@ -2172,7 +2172,7 @@ dependencies = [
  "serde_json",
  "tempfile",
  "tokio",
- "wkt 0.14.0",
+ "wkt 0.15.0",
 ]
 
 [[package]]
@@ -4020,9 +4020,9 @@ dependencies = [
 
 [[package]]
 name = "rustls"
-version = "0.23.45"
+version = "0.23.46"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "0d41d731c7d2f962d1ccc364cec258de3c0e93b38c2fb3ba97ac74513048d634"
+checksum = "48e13bd8c0e9365c43cfa5c9e8f9ad49d3c8444926c9aac819e0e4dc503c8fdf"
 dependencies = [
  "aws-lc-rs",
  "once_cell",
@@ -4510,7 +4510,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "32497e9a4c7b38532efcdebeef879707aa9f794296a4f0244f6f69e9bc8574bd"
 dependencies = [
  "fastrand",
- "getrandom 0.4.3",
+ "getrandom 0.3.4",
  "once_cell",
  "rustix",
  "windows-sys 0.61.2",
@@ -5275,6 +5275,19 @@ name = "wkt"
 version = "0.14.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "efb2b923ccc882312e559ffaa832a055ba9d1ac0cc8e86b3e25453247e4b81d7"
+dependencies = [
+ "geo-traits",
+ "geo-types",
+ "log",
+ "num-traits",
+ "thiserror 1.0.69",
+]
+
+[[package]]
+name = "wkt"
+version = "0.15.0"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "c9ea54d13e287a50e6e6535389106d309fdbdc491a33a1b570260c4ee7f5b61b"
 dependencies = [
  "geo-traits",
  "geo-types",
