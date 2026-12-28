@@ -18,12 +18,16 @@ use geoarrow_schema::GeoArrowType;
 use crate::data_types::any_single_geometry_type_input;
 use crate::error::GeoDataFusionResult;
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct IsEmpty;
+/// `ST_IsEmpty` scalar UDF implementation: returns `true` if a geometry is topologically empty.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct IsEmpty {
+    _private: (),
+}
 
 impl IsEmpty {
+    /// Creates a new `ST_IsEmpty` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -49,6 +53,9 @@ impl ScalarUDFImpl for IsEmpty {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(is_empty_impl(args)?)
     }
 
