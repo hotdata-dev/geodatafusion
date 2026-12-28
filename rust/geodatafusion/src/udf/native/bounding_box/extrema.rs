@@ -14,12 +14,16 @@ use crate::data_types::any_single_geometry_type_input;
 use crate::error::GeoDataFusionResult;
 use crate::udf::native::bounding_box::util::bounds::impl_extrema;
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct XMin;
+/// `ST_XMin` scalar UDF implementation: returns the X minimum of a 2D/3D bounding box or geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct XMin {
+    _private: (),
+}
 
 impl XMin {
+    /// Creates a new `ST_XMin` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -45,6 +49,9 @@ impl ScalarUDFImpl for XMin {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(extrema_impl(args, false, |rect| rect.min().x())?)
     }
 
@@ -56,7 +63,6 @@ impl ScalarUDFImpl for XMin {
                 "ST_XMin(geometry)",
             )
             .with_argument("box", "The geometry or box input")
-            .with_related_udf("st_xmin")
             .with_related_udf("st_ymin")
             .with_related_udf("st_zmin")
             .with_related_udf("st_xmax")
@@ -67,12 +73,16 @@ impl ScalarUDFImpl for XMin {
     }
 }
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct YMin;
+/// `ST_YMin` scalar UDF implementation: returns the Y minimum of a 2D/3D bounding box or geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct YMin {
+    _private: (),
+}
 
 impl YMin {
+    /// Creates a new `ST_YMin` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -98,6 +108,9 @@ impl ScalarUDFImpl for YMin {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(extrema_impl(args, false, |rect| rect.min().y())?)
     }
 
@@ -110,7 +123,6 @@ impl ScalarUDFImpl for YMin {
             )
             .with_argument("box", "The geometry or box input")
             .with_related_udf("st_xmin")
-            .with_related_udf("st_ymin")
             .with_related_udf("st_zmin")
             .with_related_udf("st_xmax")
             .with_related_udf("st_ymax")
@@ -120,12 +132,16 @@ impl ScalarUDFImpl for YMin {
     }
 }
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct ZMin;
+/// `ST_ZMin` scalar UDF implementation: returns the Z minimum of a 2D/3D bounding box or geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct ZMin {
+    _private: (),
+}
 
 impl ZMin {
+    /// Creates a new `ST_ZMin` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -151,6 +167,9 @@ impl ScalarUDFImpl for ZMin {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(extrema_impl(args, true, |rect| {
             rect.min().nth(2).unwrap_or(f64::MIN)
         })?)
@@ -166,7 +185,6 @@ impl ScalarUDFImpl for ZMin {
             .with_argument("box", "The geometry or box input")
             .with_related_udf("st_xmin")
             .with_related_udf("st_ymin")
-            .with_related_udf("st_zmin")
             .with_related_udf("st_xmax")
             .with_related_udf("st_ymax")
             .with_related_udf("st_zmax")
@@ -175,12 +193,16 @@ impl ScalarUDFImpl for ZMin {
     }
 }
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct XMax;
+/// `ST_XMax` scalar UDF implementation: returns the X maximum of a 2D/3D bounding box or geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct XMax {
+    _private: (),
+}
 
 impl XMax {
+    /// Creates a new `ST_XMax` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -206,6 +228,9 @@ impl ScalarUDFImpl for XMax {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(extrema_impl(args, false, |rect| rect.max().x())?)
     }
 
@@ -220,7 +245,6 @@ impl ScalarUDFImpl for XMax {
             .with_related_udf("st_xmin")
             .with_related_udf("st_ymin")
             .with_related_udf("st_zmin")
-            .with_related_udf("st_xmax")
             .with_related_udf("st_ymax")
             .with_related_udf("st_zmax")
             .build()
@@ -228,12 +252,16 @@ impl ScalarUDFImpl for XMax {
     }
 }
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct YMax;
+/// `ST_YMax` scalar UDF implementation: returns the Y maximum of a 2D/3D bounding box or geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct YMax {
+    _private: (),
+}
 
 impl YMax {
+    /// Creates a new `ST_YMax` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -259,6 +287,9 @@ impl ScalarUDFImpl for YMax {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(extrema_impl(args, false, |rect| rect.max().y())?)
     }
 
@@ -274,19 +305,22 @@ impl ScalarUDFImpl for YMax {
             .with_related_udf("st_ymin")
             .with_related_udf("st_zmin")
             .with_related_udf("st_xmax")
-            .with_related_udf("st_ymax")
             .with_related_udf("st_zmax")
             .build()
         }))
     }
 }
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct ZMax;
+/// `ST_ZMax` scalar UDF implementation: returns the Z maximum of a 2D/3D bounding box or geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct ZMax {
+    _private: (),
+}
 
 impl ZMax {
+    /// Creates a new `ST_ZMax` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -312,6 +346,9 @@ impl ScalarUDFImpl for ZMax {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(extrema_impl(args, true, |rect| {
             rect.max().nth(2).unwrap_or(f64::MAX)
         })?)
@@ -330,7 +367,6 @@ impl ScalarUDFImpl for ZMax {
             .with_related_udf("st_zmin")
             .with_related_udf("st_xmax")
             .with_related_udf("st_ymax")
-            .with_related_udf("st_zmax")
             .build()
         }))
     }

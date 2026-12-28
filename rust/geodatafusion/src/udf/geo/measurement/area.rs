@@ -13,12 +13,16 @@ use geoarrow_schema::GeoArrowType;
 use crate::data_types::any_single_geometry_type_input;
 use crate::error::GeoDataFusionResult;
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct Area;
+/// `ST_Area` scalar UDF implementation: returns the 2D planar area of a polygonal geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct Area {
+    _private: (),
+}
 
 impl Area {
+    /// Creates a new `ST_Area` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -44,6 +48,9 @@ impl ScalarUDFImpl for Area {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(area_impl(args)?)
     }
 
