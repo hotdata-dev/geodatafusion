@@ -14,12 +14,16 @@ use crate::data_types::any_single_geometry_type_input;
 use crate::error::GeoDataFusionResult;
 use crate::udf::native::bounding_box::util::bounds::bounding_rect;
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct Box2D;
+/// `Box2D` scalar UDF implementation: returns a 2D bounding box (`geoarrow.box`) representing the 2D extent of a geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct Box2D {
+    _private: (),
+}
 
 impl Box2D {
+    /// Creates a new `Box2D` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -49,6 +53,9 @@ impl ScalarUDFImpl for Box2D {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(box_impl(args, false)?)
     }
 
@@ -65,12 +72,16 @@ impl ScalarUDFImpl for Box2D {
     }
 }
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct Box3D;
+/// `Box3D` scalar UDF implementation: returns a 3D bounding box (`geoarrow.box` XYZ) representing the 3D extent of a geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct Box3D {
+    _private: (),
+}
 
 impl Box3D {
+    /// Creates a new `Box3D` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -100,6 +111,9 @@ impl ScalarUDFImpl for Box3D {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(box_impl(args, true)?)
     }
 

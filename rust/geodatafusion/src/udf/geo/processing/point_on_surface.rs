@@ -13,12 +13,14 @@ use geoarrow_schema::{CoordType, Dimension, Metadata, PointType};
 use crate::data_types::any_single_geometry_type_input;
 use crate::error::GeoDataFusionResult;
 
-#[derive(Debug, Eq, PartialEq, Hash)]
+/// `ST_PointOnSurface` scalar UDF implementation: computes a point guaranteed to lie on the surface of a geometry.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct PointOnSurface {
     coord_type: CoordType,
 }
 
 impl PointOnSurface {
+    /// Creates a new `ST_PointOnSurface` UDF instance with the specified output [`CoordType`].
     pub fn new(coord_type: CoordType) -> Self {
         Self { coord_type }
     }
@@ -50,6 +52,9 @@ impl ScalarUDFImpl for PointOnSurface {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(interior_point_impl(args, self.coord_type)?)
     }
 
