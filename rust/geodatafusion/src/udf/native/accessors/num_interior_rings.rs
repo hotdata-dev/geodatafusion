@@ -18,12 +18,16 @@ use geoarrow_schema::error::GeoArrowResult;
 use crate::data_types::any_single_geometry_type_input;
 use crate::error::GeoDataFusionResult;
 
-#[derive(Debug, Eq, PartialEq, Hash)]
-pub struct NumInteriorRings;
+/// `ST_NumInteriorRings` (`ST_NumInteriorRing`) scalar UDF implementation: returns the number of interior rings (holes) of a `Polygon`.
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
+pub struct NumInteriorRings {
+    _private: (),
+}
 
 impl NumInteriorRings {
+    /// Creates a new `ST_NumInteriorRings` UDF instance.
     pub fn new() -> Self {
-        Self {}
+        Self { _private: () }
     }
 }
 
@@ -54,6 +58,9 @@ impl ScalarUDFImpl for NumInteriorRings {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(num_interior_rings_impl(args)?)
     }
 
@@ -61,8 +68,8 @@ impl ScalarUDFImpl for NumInteriorRings {
         Some(DOCUMENTATION.get_or_init(|| {
             Documentation::builder(
                 DOC_SECTION_OTHER,
-                "Return the number of points in a geometry. Works for all geometries.",
-                "ST_NPoints(geometry)",
+                "Return the number of interior rings of a Polygon geometry. Return NULL if the geometry is not a polygon.",
+                "ST_NumInteriorRings(a_polygon)",
             )
             .with_argument("g1", "geometry")
             .build()

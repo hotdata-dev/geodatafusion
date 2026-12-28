@@ -17,18 +17,21 @@ use geoarrow_array::array::from_arrow_array;
 use geoarrow_array::builder::GeometryBuilder;
 use geoarrow_array::{GeoArrowArray, GeoArrowArrayAccessor, downcast_geoarrow_array};
 use geoarrow_schema::{CoordType, GeometryType, Metadata};
+use wkt::Wkt;
 
 use crate::data_types::any_single_geometry_type_input;
 use crate::error::GeoDataFusionResult;
 use crate::udf::native::accessors::is_empty::is_geometry_topologically_empty;
+use crate::udf::native::io::geometry::decoded_row_geometry_collection;
 
 /// Decomposes a geometry into its atomic components (POINT, LINESTRING, POLYGON).
-#[derive(Debug, Eq, PartialEq, Hash)]
+#[derive(Debug, Clone, Eq, PartialEq, Hash)]
 pub struct Dump {
     coord_type: CoordType,
 }
 
 impl Dump {
+    /// Creates a new `ST_Dump` UDF instance with the specified output [`CoordType`].
     pub fn new(coord_type: CoordType) -> Self {
         Self { coord_type }
     }
@@ -65,6 +68,9 @@ impl ScalarUDFImpl for Dump {
     }
 
     fn invoke_with_args(&self, args: ScalarFunctionArgs) -> Result<ColumnarValue> {
+        if let Some(result) = crate::data_types::null_input_result(&args)? {
+            return Ok(result);
+        }
         Ok(dump_impl(args, self.coord_type)?)
     }
 
@@ -78,7 +84,7 @@ impl ScalarUDFImpl for Dump {
                  Returns, per input row, a list of `(path, geom)` structs where \
                  `path` is the 1-based navigation path to the component (empty for an atomic input). \
                  Use `unnest` if you want to expand into a row per component instead of row per input geom. \
-                 Empty inputs (recursively, per the same definition as ST_Empty) produce zero components.",
+                 Empty inputs (recursively, per the same definition as ST_IsEmpty) produce zero components.",
                 "ST_Dump(geom)",
             )
             .with_argument("geom", "geometry")
@@ -140,14 +146,28 @@ fn dump_array<'a>(
     let mut row_lengths = Vec::with_capacity(array.len());
     let mut row_validity = NullBufferBuilder::new(array.len());
 
-    for maybe_geom in array.iter() {
+    for (row, maybe_geom) in array.iter().enumerate() {
         let start = path_builder.len();
         match maybe_geom.transpose()? {
             Some(geom) => {
                 row_validity.append_non_null();
                 // Topologically empty geometries produce an empty, non-null component list.
                 if !is_geometry_topologically_empty(&geom) {
-                    dump_geometry(&geom, &mut geom_builder, &mut path_builder, &mut path_stack)?;
+                    if let Some(decoded) = decoded_row_geometry_collection(array, row)? {
+                        dump_geometry(
+                            &Wkt::GeometryCollection(decoded),
+                            &mut geom_builder,
+                            &mut path_builder,
+                            &mut path_stack,
+                        )?;
+                    } else {
+                        dump_geometry(
+                            &geom,
+                            &mut geom_builder,
+                            &mut path_builder,
+                            &mut path_stack,
+                        )?;
+                    }
                 }
             }
             None => row_validity.append_null(),
@@ -230,7 +250,7 @@ mod test {
         let ctx = SessionContext::new();
         ctx.register_udf(Dump::default().into());
         ctx.register_udf(GeomFromText::default().into());
-        ctx.register_udf(AsText.into());
+        ctx.register_udf(AsText::default().into());
         ctx
     }
 
