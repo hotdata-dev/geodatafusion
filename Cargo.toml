@@ -18,7 +18,7 @@ rust-version = "1.95"
 categories = ["science::geo"]
 
 [workspace.dependencies]
-approx = "0.5.1"
+approx = "0.7.2"
 arrow-arith = "60.1"
 arrow-array = "60.1"
 arrow-buffer = "60.1"
